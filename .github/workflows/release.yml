@@ -1,0 +1,40 @@
+# Builds the Windows app and its installer, and tries them. When a version is tagged, like v1.1.0, it offers them for download.
+name: App
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: The tag and the version of the app are the same
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "v$(python -c 'from lanefuse import VERSION; print(VERSION)')" = "$GITHUB_REF_NAME"
+      - name: Build
+        run: |
+          pip install pyinstaller==6.22.3
+          python build.py
+      - name: Install, open, update and uninstall it
+        shell: pwsh
+        run: tests\try_installer.ps1
+      - name: Offer it for download
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          { cat ../docs/release-notes.md; printf '\nSHA-256:\n```\n'; sha256sum --text LaneFuse-Setup.exe LaneFuse.zip; printf '```\n'; } > notes.md
+          gh release create --prerelease "$GITHUB_REF_NAME" LaneFuse-Setup.exe LaneFuse.zip --title "LaneFuse ${GITHUB_REF_NAME#v}" --notes-file notes.md
