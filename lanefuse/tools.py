@@ -57,14 +57,20 @@ class Tools(tk.Toplevel):
         self.bar.pack(fill="x")
         self.result = ui.label(body, font=("Segoe UI", 11, "bold"), colour=ui.good, wraplength=px(500))
         self.result.pack(anchor="w", pady=10)
-        self.apply = ui.button(body, "Apply cap to One file", self.use, True)
-        self.apply.pack(anchor="w")
-        ui.label(body, "Applies immediately, including to a running file. Games have a separate limit.", colour=ui.soft, wraplength=px(480)).pack(anchor="w", pady=9)
+        actions = ui.frame(body)
+        actions.pack(anchor="w")
+        self.apply = ui.button(actions, "Apply to One file", self.use, True)
+        self.apply.pack(side="left")
+        self.games = ui.button(actions, "Apply to Games and apps", lambda: self.use(True))
+        self.games.pack(side="left", padx=px(12))
+        ui.label(body, "Applies immediately to the selected mode. Other apps may still use mobile data.", colour=ui.soft, wraplength=px(480)).pack(anchor="w", pady=9)
         tk.Frame(body, bg=ui.line, height=1).pack(fill="x", pady=10)
         ui.label(body, "Verify a download", ("Segoe UI", 13, "bold")).pack(anchor="w")
         ui.label(body, "Paste a trusted SHA-256 or leave blank to calculate one.", colour=ui.soft).pack(anchor="w", pady=6)
         self.expected = tk.StringVar(self)
-        ui.text_box(body, self.expected, width=48).pack(fill="x")
+        box = ui.text_box(body, self.expected, width=48)
+        box.pack(fill="x")
+        self.hash_entry = box.entry
         self.choose = ui.button(body, "Select file...", self.check)
         self.choose.pack(anchor="w", pady=10)
         self.note = ui.label(body, "Files stay on this computer.", colour=ui.soft)
@@ -81,8 +87,10 @@ class Tools(tk.Toplevel):
         except ValueError:
             self.result.configure(text="Enter values from 0.001 to below 1,000,000.")
             self.apply.configure(state="disabled")
+            self.games.configure(state="disabled")
             return
         self.apply.configure(state="normal")
+        self.games.configure(state="normal")
         w = self.bar.winfo_width()
         split = w * (1 - mobile / size)
         for x, end, colour in [(0, split, ui.wifi), (split, w, ui.phone)]:
@@ -90,9 +98,11 @@ class Tools(tk.Toplevel):
         self.result.configure(text=f"WiFi   {duration(base)}     /     Together   {duration(combined)}\n"
                               f"Phone   {mobile:.3f} GB     /     Saved   {duration(base-combined)}")
 
-    def use(self):
-        self.app.file.limit.text.set(self.values[-1].get())
-        self.note.configure(text="Mobile cap applied to One file.")
+    def use(self, games=False):
+        page = self.app.computer if games else self.app.file
+        page.limit.text.set(self.values[-1].get())
+        mode = "Games and apps" if games else "One file"
+        self.note.configure(text=f"Mobile cap applied to {mode}.")
 
     def check(self):
         expected = self.expected.get().strip().lower()
@@ -103,6 +113,7 @@ class Tools(tk.Toplevel):
         if not path:
             return
         self.choose.configure(state="disabled")
+        self.hash_entry.configure(state="disabled")
         self.note.configure(text="Reading file...")
         results = queue.Queue()
 
@@ -119,6 +130,7 @@ class Tools(tk.Toplevel):
                 self.after(100, poll)
                 return
             self.choose.configure(state="normal")
+            self.hash_entry.configure(state="normal")
             if value is None:
                 self.note.configure(text="Unable to read the file.")
             elif not expected:

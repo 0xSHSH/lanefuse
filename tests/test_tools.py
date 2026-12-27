@@ -21,3 +21,13 @@ class Planner(unittest.TestCase):
             path = Path(tmp) / "example"
             path.write_bytes(b"abc")
             self.assertEqual(digest(path), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
+    def test_invalid_settings(self):
+        from unittest.mock import patch
+        from lanefuse import settings
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "settings.json"
+            path.write_text(r'{"folder":"bad\u0000name","limit_gb":true,"total_gb":true}')
+            with patch.object(settings, "downloads_folder", return_value=tmp):
+                saved = settings.load(str(path))
+            self.assertEqual((saved.folder, saved.limit_gb, saved.total_gb), (tmp, 2, 10))

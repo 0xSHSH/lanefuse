@@ -15,7 +15,7 @@ Download the [installer or portable ZIP](https://github.com/0xSHSH/lanefuse/rele
 
 ## Plan before downloading
 
-Press **Ctrl+P** or **Plan & verify**. Enter decimal GB, Wi-Fi Mbps, phone Mbps and the maximum phone GB. The blue and orange bar shows estimated Wi-Fi and mobile shares. **Apply cap to One file** updates the file limit immediately, even while a download is running. Games have a separate session limit.
+Press **Ctrl+P** or **Plan & verify**. Enter decimal GB, Wi-Fi Mbps, phone Mbps and the maximum phone GB. The blue and orange bar shows estimated Wi-Fi and mobile shares. Choose **Apply to One file** or **Apply to Games and apps** to update that limit immediately. A game session has a separate budget. Estimates describe an ideal file transfer. Launchers may split traffic differently.
 
 ![Transfer planner and checksum tool](docs/planner.png)
 
