@@ -137,3 +137,10 @@ alone and then over both. At 15 Mbps that takes about a minute. It uses up to 75
 ## License
 
 [MIT](LICENSE): use it, change it and share it as you like. LaneFuse has nothing to do with Valve or Epic Games.
+
+
+---
+
+If you found this repository useful, you can support [Shanmukh Sharma’s open-source work](https://buymeacoffee.com/shanmukhsharma).
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=000000)](https://buymeacoffee.com/shanmukhsharma)
